@@ -6,7 +6,7 @@ DarkSword is a red team penetration testing framework based on an iOS WebKit exp
 
 ## Get Complete PRO Project
 
-To obtain the complete PRO version and technical support, please contact via Telegram: [https://t.me/xiangnan123456](https://t.me/xiangnan123456) (Technical Support Fee: 5000 USDT)
+To obtain the complete PRO version and technical support, please contact via Telegram: [https://t.me/xiangnan123456](https://t.me/xiangnan123456) <!--(Technical Support Fee: 5000 USDT)-->
 
 ## Features
 
