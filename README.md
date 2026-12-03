@@ -32,19 +32,19 @@ A complete management backend built with FastAPI + Vue 3, providing:
 ## System Showcase
 
 ### Home Dashboard
-![Home](exhibit/首页.png)
+![Home](展示/首页.png)
 
 ### Device Management
-![Device Management](exhibit/设备管理.png)
+![Device Management](展示/设备管理.png)
 
 ### Access Logs
-![Access Logs](exhibit/访问日志.png)
+![Access Logs](展示/访问日志.png)
 
 ### Data Management
-![Data Management](exhibit/数据管理.png)
+![Data Management](展示/数据管理.png)
 
 ### Command Execution
-![Command Execution](exhibit/命令执行.png)
+![Command Execution](展示/命令执行.png)
 
 ## Installation
 
@@ -430,7 +430,7 @@ DarkSword/
 ├── kexploit/                # Kernel exploit files
 ├── templates/               # Landing page templates
 ├── exfil/                   # Stolen data storage directory
-├── exhibit/                     # System Screenshots
+├── 展示/                     # System Screenshots
 ├── darksword.db             # SQLite database
 ├── pyproject.toml
 └── README.md
