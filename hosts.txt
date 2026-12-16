@@ -1,0 +1,16 @@
+# hosts.txt — one target per line:  label = entry
+# entry forms:  hostname            -> https://hostname
+#               http(s)://...       -> as given
+#               /path               -> TARGET_HOST + /path
+#
+# The matrix in .github/workflows/canary.yml is generated from the labels
+# below, so adding or removing a line here is the only edit needed.
+#
+# worker = edge from the deployed Worker source: transparent proxy to the
+#          trycloudflare upstream below. It deletes the Authorization header,
+#          so authenticated API calls (/api/devices, /api/auth/me) only work
+#          against the origin.
+# origin = upstream hardcoded in the Worker. Quick tunnel: the hostname
+#          rotates when cloudflared restarts, update both files if it does.
+worker = calm-disk-c5ef.ops-alert-414.workers.dev
+origin = https://abroad-newsletter-correspondence-immigrants.trycloudflare.com
