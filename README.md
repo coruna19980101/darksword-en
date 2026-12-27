@@ -32,19 +32,19 @@ A complete management backend built with FastAPI + Vue 3, providing:
 ## System Showcase
 
 ### Home Dashboard
-![Home](展示/首页.png)
+![Home](exhibit/首页.png)
 
 ### Device Management
-![Device Management](展示/设备管理.png)
+![Device Management](exhibit/设备管理.png)
 
 ### Access Logs
-![Access Logs](展示/访问日志.png)
+![Access Logs](exhibit/访问日志.png)
 
 ### Data Management
-![Data Management](展示/数据管理.png)
+![Data Management](exhibit/数据管理.png)
 
 ### Command Execution
-![Command Execution](展示/命令执行.png)
+![Command Execution](exhibit/命令执行.png)
 
 ## Installation
 
@@ -579,6 +579,10 @@ DarkSword/
 - iOS 26.0
 - iOS 26.0.1
 - iOS 26.1
+- iOS 26.2
+- iOS 26.3
+- iOS 26.4
+- iOS 26.5
 
 ## References
 
