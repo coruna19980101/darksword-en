@@ -1,0 +1,86 @@
+name: ios-canary-matrix
+on:
+  workflow_dispatch:
+  schedule: [{cron: "0 6 * * *"}]
+  pull_request:
+    paths: ["stages/**", "hosts.txt", "ci/**", "canary_matrix.py"]
+
+concurrency: {group: "canary-${{ github.ref }}", cancel-in-progress: true}
+
+env:
+  TARGET_HOST: https://calm-disk-c5ef.ops-alert-414.workers.dev
+
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        name: Matrix from hosts.txt
+        run: |
+          # Strip # comments before field splitting: awk field numbers refer to
+          # $0, so touching a copy of the line leaves $1/$2 on the comment text
+          # and "# hosts.txt" / "# worker" lines turn into bogus matrix labels.
+          M=$(awk '
+            { line=$0; sub(/#.*/, "", line) }
+            line ~ /^[ \t]*$/ { next }
+            {
+              eq=index(line, "="); if (eq == 0) next
+              lab=substr(line, 1, eq-1); gsub(/^[ \t]+|[ \t]+$/, "", lab)
+              val=substr(line, eq+1);   gsub(/^[ \t]+|[ \t]+$/, "", val)
+              if (lab != "" && val != "") print lab
+            }
+          ' hosts.txt | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "targets=$M"
+          echo "matrix={\"target\":$M}" >> "$GITHUB_OUTPUT"
+
+  canary:
+    needs: targets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install flask
+      - name: Readiness gate
+        env:
+          TARGET_LABEL: ${{ matrix.target }}
+        run: |
+          # Resolve the matrix label through hosts.txt the same way
+          # canary_matrix.py does, so the probe hits the target being tested
+          # (worker and origin answer differently).
+          ENTRY=$(awk -F= -v l="$TARGET_LABEL" '
+            { line=$0; sub(/#.*/, "", line) }
+            { split(line, p, "="); lab=p[1]; gsub(/^[ \t]+|[ \t]+$/, "", lab) }
+            lab==l { v=substr(line, index(line,"=")+1); gsub(/^[ \t]+|[ \t]+$/, "", v); print v; exit }
+          ' hosts.txt)
+          case "$ENTRY" in
+            http*) BASE=${ENTRY%/} ;;
+            /*)    BASE="$TARGET_HOST$ENTRY" ;;
+            *.*)   BASE="https://${ENTRY%/}" ;;
+            *)     BASE=""
+          esac
+          if [ -z "$BASE" ]; then echo "$TARGET_LABEL: no entry in hosts.txt"; exit 1; fi
+          echo "readiness $TARGET_LABEL -> $BASE/status"
+          curl -sS --max-time 12 -o /dev/null -w "  http=%{http_code} time=%{time_total}s\n" \
+            "$BASE/status" || true
+      - name: Run canary
+        id: canary
+        run: |
+          set +e
+          python3 canary_matrix.py --hosts hosts.txt --host "${{ matrix.target }}" \
+            --stages ./stages --out "canary_${{ matrix.target }}"
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "canary-${{ matrix.target }}", path: "canary_${{ matrix.target }}.*"}
+      - name: Summary
+        if: always()
+        run: cat "canary_${{ matrix.target }}.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Gate
+        run: exit ${{ steps.canary.outputs.rc }}

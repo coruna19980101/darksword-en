@@ -1,0 +1,3 @@
+# ci/tests/hosts_mock.txt — targets served by ci/tests/mock_target.py
+json = http://127.0.0.1:8099
+spa  = http://127.0.0.1:8099/spa
